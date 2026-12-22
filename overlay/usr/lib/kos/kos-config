@@ -133,7 +133,10 @@ if [ -n "$ssid" ]; then
         nmcli con modify kos-wifi wifi-sec.key-mgmt '' wifi-sec.psk ''
     fi
     nmcli con modify kos-wifi connection.autoconnect-priority -999 wifi.powersave 2 ipv6.method disabled
+    bash /etc/NetworkManager/dispatcher.d/50-kos-wifi-failover - boot   # wifi_failover=: shared MAC, radio on or off
     nmcli con up kos-wifi >/dev/null 2>&1 || log "wifi: not connected yet (NetworkManager will retry)"
+elif nmcli -t -f NAME con show | grep -qxF kos-wifi; then   # kos.conf missing or wifi_ssid= removed: do not leave the radio off
+    bash /etc/NetworkManager/dispatcher.d/50-kos-wifi-failover - boot
 fi
 
 # --- CAN bitrate (FlyOS flyos-config:78-93) ---

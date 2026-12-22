@@ -41,6 +41,8 @@ The first version (V1). Not released yet; build it from source.
   once.
 - `kos.conf`: several `ssh_key=` lines, or several keys in one value; lines ending in `\` continue on the next line;
   `allowed_hosts=` for extra names the web UI may be reached under.
+- `wifi_failover=on` in `kos.conf`: Wi-Fi takes the Ethernet port's MAC address and is switched off while Ethernet is
+  connected, back on when it is not.
 - `KOS-WARNINGS.txt` on the KOS partition and the login banner list anything `kos-config` could not apply.
 
 ### Changed

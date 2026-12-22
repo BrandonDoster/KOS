@@ -74,12 +74,15 @@ f=$(find . -xdev \( -path ./home/klipper -prune \) -o -gid +999 -printf '%U:%G %
 # own files, and what root runs: root:root and not writable by group or others. sudoers files exactly 0440.
 f=$(for p in . etc etc/kos etc/kos/authorized_keys etc/ssh etc/ssh/sshd_config etc/ssh/sshd_config.d \
         etc/ssh/sshd_config.d/* etc/sudoers etc/sudoers.d etc/sudoers.d/* etc/systemd/system \
+        etc/NetworkManager etc/NetworkManager/dispatcher.d etc/NetworkManager/dispatcher.d/* \
         etc/systemd/system/*.service usr usr/lib usr/lib/kos usr/lib/kos/*; do
     [ -e "$p" ] && [ ! -L "$p" ] && find "$p" -maxdepth 0 \( ! -uid 0 -o ! -gid 0 -o -perm /022 \) -printf '%U:%G %m %p\n'
 done)
 [ -z "$f" ] || fail "not root:root, or writable by group or others" "$f"
 f=$(find etc/sudoers etc/sudoers.d -type f ! -perm 0440 -printf '%m %p\n')
 [ -z "$f" ] || fail "sudoers file not mode 0440" "$f"
+f=etc/NetworkManager/dispatcher.d/50-kos-wifi-failover   # NetworkManager skips it when it is not executable
+[ "$(stat -c %a "$f")" = 755 ] || fail "not mode 0755" "$f"
 [ "$bad" = 0 ] && echo "--- owners and modes: ok"
 exit "$bad"
 EOF

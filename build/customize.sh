@@ -69,6 +69,7 @@ echo "LANG=C.UTF-8" > /etc/default/locale
 # IPv6 is off (ipv6.disable=1 on both boards' kernel command line, docs/plan.md §11): nothing should try to use it.
 sed -i 's/^use-ipv6=yes$/use-ipv6=no/' /etc/avahi/avahi-daemon.conf && grep -qx 'use-ipv6=no' /etc/avahi/avahi-daemon.conf
 chmod 0600 /etc/NetworkManager/system-connections/kos-ethernet.nmconnection   # NetworkManager ignores keyfiles others can read
+chmod 0755 /etc/NetworkManager/dispatcher.d/50-kos-wifi-failover   # nor does it run dispatcher scripts that are not executable
 # No resolv.conf in the image (in-container.sh drops the build host's): NetworkManager writes it when it is missing.
 
 # --- trim (PLAN §4): docs, man pages, apt lists, pip caches; SSH host keys (every printer makes its own, ssh.service.d) ---
