@@ -76,6 +76,7 @@ grep -qx 'systemctl try-reload-or-restart nginx.service' /tmp/calls
 case $(getent shadow klipper | cut -d: -f2) in '$'*) ;; *) echo "FAIL: password not set"; exit 1 ;; esac
 [ "$(cat /etc/kos/authorized_keys/klipper)" = "$A" ]
 grep -q "nmcli con add con-name kos-wifi type wifi ifname \* ssid MyNet" /tmp/calls && grep -q 'wifi-sec.psk secret pass' /tmp/calls || exit 1
+grep -qx 'nmcli radio wifi on' /tmp/calls   # wifi_failover is off by default
 grep -qx 'BitRate=500000' /etc/systemd/network/99-can.network
 [ ! -e /etc/modprobe.d/kos-display.conf ]
 grep -qx 'systemctl disable --now --no-block kos-archive.service' /tmp/calls && grep -qx 'systemctl disable --now --no-block klipper-mcu.service' /tmp/calls || exit 1
@@ -95,7 +96,7 @@ boot
 [ "$(cat /etc/hostname)" = voron ] && [ "$(readlink /etc/localtime)" = /usr/share/zoneinfo/Etc/UTC ] || exit 1
 [ "$(getent shadow klipper | cut -d: -f2)" = '*' ] && [ ! -s /etc/kos/authorized_keys/klipper ] || exit 1   # removed lines revoke
 [ "$(cat $P/printer.cfg)" = 'printer.cfg from the card' ] && [ -e /config/printer.cfg.imported ] || exit 1
-grep -qx 'BitRate=1000000' /etc/systemd/network/99-can.network && ! grep -q nmcli /tmp/calls || exit 1
+grep -qx 'BitRate=1000000' /etc/systemd/network/99-can.network && ! grep -qE 'nmcli (con|radio)' /tmp/calls || exit 1
 grep -qx 'systemctl enable --now --no-block kos-archive.service' /tmp/calls && grep -qx 'systemctl enable --now --no-block klipper-mcu.service' /tmp/calls || exit 1
 ! grep -q try-reload /tmp/calls || exit 1   # same host names: nginx left alone
 for w in "hostname 'bad_name' is not valid" "timezone '../../../etc/shadow' is not a known zone" "can_bitrate 'fast' is not a number" "no valid ssh_key= and no password="; do

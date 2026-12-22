@@ -1,0 +1,29 @@
+#!/bin/bash
+# wifi_failover=on in kos.conf: Wi-Fi uses the Ethernet port's MAC address (one DHCP reservation, one IP) and its radio
+# is on only while no wired connection is up, so the two never stay on the network together with the same MAC.
+# NetworkManager runs this as "<interface> up|down"; kos-config runs it as "- boot" once kos-wifi exists.
+# It looks at the current state, not at the event, so repeated or late events do no harm. The boot run matters:
+# NetworkManager remembers "radio off", and a cable pulled while the printer was off sends no "down".
+set -u
+. "${KOS_LIB:-/usr/lib/kos/lib.sh}"
+export LC_ALL=C
+on=$(cfg wifi_failover off)
+
+case ${2:-} in
+boot)
+    mac=
+    if [ "$on" = on ]; then
+        eth=$(nmcli -t -f DEVICE,TYPE dev | awk -F: '$2 == "ethernet" { print $1; exit }')
+        [ -n "$eth" ] && mac=$(cat "${KOS_NET:-/sys/class/net}/$eth/address" 2>/dev/null)
+        [ -n "$mac" ] || log "wifi_failover: no Ethernet port found, Wi-Fi keeps its own MAC address"
+    fi
+    nmcli con modify kos-wifi 802-11-wireless.cloned-mac-address "$mac"
+    ;;
+up|down) [ "$on" = on ] || exit 0 ;;
+*) exit 0 ;;
+esac
+
+exec 9> "${KOS_LOCK:-/run/kos-wifi-failover.lock}"; flock 9   # kos-config and NetworkManager may run this at the same time
+radio=on
+if [ "$on" = on ] && nmcli -t -f TYPE,STATE dev | grep -qx 'ethernet:connected'; then radio=off; fi
+nmcli radio wifi "$radio"

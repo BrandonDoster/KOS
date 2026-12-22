@@ -81,6 +81,8 @@ hostname=kos
 # wifi_ssid=
 # wifi_pass=
 # wifi_country=US
+# Wi-Fi as backup for the cable: same MAC address, Wi-Fi off while Ethernet is connected. on | off
+wifi_failover=off
 
 timezone=Etc/UTC
 can_bitrate=1000000
